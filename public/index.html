@@ -156,16 +156,16 @@ const GIVEN=[[/आयरन|iron/i,'आयरन की गोली'],[/कै�
 function localParse(raw){
   let t=raw;Object.entries(NUM).forEach(([w,n])=>{t=t.replace(new RegExp(w,'g'),n)});
   const first=t.split(/[,،।]/)[0].replace(/जी$/,'').trim();
-  const name=/\d/.test(first)?'':first.split(/\s+/).slice(0,2).join(' ');
+  const name=first.split(/\d|साल|वर्ष|महीने|माह|गर्भ|बीमार|नवजात|बच्च|टीका|बुखार|pregnan|newborn|baby|sick|fever|year|month/i)[0].trim().replace(/\s+(ka|ki|ke|का|की|के|को|ने)$/i,'').split(/\s+/).slice(0,2).join(' ');
   const age=(t.match(/(\d{1,2})\s*(साल|वर्ष|years?|yrs?|saal|sal)/i)||[])[1];
-  const months=(t.match(/(\d)\s*(महीने|माह|month|mahine|mahina)/i)||[])[1];
+  const months=(t.match(/(\d)\s*(महीने|माह|month|mahine|mahina)(?!\s*(बाद|में|later|baad))/i)||[])[1];
   let type='';
   if(months||/गर्भ|pregnan|garbh/i.test(t))type='गर्भावस्था जाँच';
   else if(/टीकाकरण|टीका लग|vaccinat|immuni/i.test(t))type='टीकाकरण';
   else if(/नवजात|newborn|बच्चा|baby|bacha/i.test(t))type='नवजात जाँच';
   else if(/बुखार|बीमार|sick|fever/i.test(t))type='बीमार की visit';
-  let next='';const m=t.match(/(\d+)\s*(हफ्ते|हफ़्ते|सप्ताह|week|hafte|hafta|दिन|day|din)/i);
-  if(m)next=addDays(/दिन|day|din/i.test(m[2])?+m[1]:+m[1]*7);else if(/कल|tomorrow|\bkal\b/i.test(t))next=addDays(1);
+  let next='';const m=t.match(/(?:अगली|अगले|next|agli|visit|विजिट)[^\d]*(\d+)\s*(महीने|माह|month|mahine|हफ्ते|सप्ताह|week|hafte|hafta|दिन|day|din)/i)||t.match(/(\d+)\s*(हफ्ते|हफ़्ते|सप्ताह|week|hafte|hafta|दिन|day|din)/i);
+  if(m)next=addDays(/महीने|माह|month|mahine/i.test(m[2])?+m[1]*30:/दिन|day|din/i.test(m[2])?+m[1]:+m[1]*7);else if(/कल|tomorrow|\bkal\b/i.test(t))next=addDays(1);
   return{name,age:age?+age:'',type,months:months?+months:0,given:GIVEN.filter(g=>g[0].test(t)).map(g=>g[1]),danger:DANGER.filter(g=>g[0].test(t)).map(g=>g[1]),next};
 }
 async function understand(text){
@@ -267,8 +267,16 @@ function Voice({save,back}){
   const [err,setErr]=useState('');
   const [lvl,setLvl]=useState(1);
   const [edit,setEdit]=useState(false);
-  const rec=useRef(null),base=useRef('');
+  const rec=useRef(null),base=useRef(''),ans=useRef(''),asking=useRef('');
 
+  const applyAnswer=(f,a)=>{
+    const p=localParse(a),e={...entry};
+    if(f==='name')e.name=a.replace(/मेरा नाम|नाम है|नाम|जी|[,।.]/g,' ').trim().split(/\s+/).slice(0,2).join(' ');
+    if(f==='type'&&p.type)e.type=p.type;
+    if(f==='next'&&p.next)e.next=p.next;
+    setEntry(e);setPhase('review');
+    const q=missing(e);say(e[f]?(q||'सही है?'):'समझ नहीं आया, फिर से बोलें');
+  };
   const review=async t=>{
     const e=await understand(t);
     e.given=e.given||[];e.danger=e.danger||[];setEntry(e);setPhase('review');
@@ -280,12 +288,12 @@ function Voice({save,back}){
     if(!SR){setErr('इस फ़ोन में आवाज़ पहचान नहीं है। नीचे हाथ से भरें।');setEdit(true);setEntry(entry||{name:'',age:'',type:'',months:0,given:[],danger:[],next:''});setPhase('review');return}
     const r=new SR();r.lang='hi-IN';r.interimResults=true;r.continuous=false;rec.current=r;
     base.current=text;setPhase('listening');
-    r.onresult=ev=>{setLvl(.4+Math.random());setText((base.current+' '+Array.from(ev.results).map(x=>x[0].transcript).join(' ')).trim())};
-    r.onerror=ev=>{setPhase('idle');setErr(ev.error==='not-allowed'?'माइक की अनुमति बंद है। Settings में माइक चालू करें, या हाथ से भरें।':ev.error==='network'?'इंटरनेट नहीं है। कृपया दोबारा कोशिश करें, या हाथ से भरें।':'आवाज़ सुनाई नहीं दी। दोबारा बोलें, या हाथ से भरें।')};
+    r.onresult=ev=>{const s=Array.from(ev.results).map(x=>x[0].transcript).join(' ');ans.current=s;setLvl(.4+Math.random());setText((base.current+' '+s).trim())};
+    r.onerror=ev=>{asking.current='';setPhase('idle');setErr(ev.error==='not-allowed'?'माइक की अनुमति बंद है। Settings में माइक चालू करें, या हाथ से भरें।':ev.error==='network'?'इंटरनेट नहीं है। कृपया दोबारा कोशिश करें, या हाथ से भरें।':'आवाज़ सुनाई नहीं दी। दोबारा बोलें, या हाथ से भरें।')};
     r.onend=()=>setPhase(p=>p==='listening'?'heard':p);
     try{r.start()}catch{setErr('माइक शुरू नहीं हुआ। हाथ से भरें।');setPhase('idle')}
   };
-  useEffect(()=>{if(phase==='heard'){text.trim()?review(text):setPhase('idle')}},[phase]);
+  useEffect(()=>{if(phase==='heard'){const f=asking.current;asking.current='';if(f&&ans.current.trim())applyAnswer(f,ans.current);else text.trim()?review(text):setPhase('idle')}},[phase]);
   useEffect(()=>()=>{try{rec.current&&rec.current.abort();speechSynthesis.cancel()}catch{}},[]);
   const set=(k,v)=>setEntry({...entry,[k]:v});
   const manual=()=>{setEntry(entry||{name:'',age:'',type:'',months:0,given:[],danger:[],next:''});setEdit(true);setPhase('review')};
@@ -301,7 +309,7 @@ function Voice({save,back}){
           <label>अगली visit (YYYY-MM-DD)<input type="text" value=${entry.next} onInput=${e=>set('next',e.target.value)}/></label></div>`
         :html`<${EntryCard} e=${entry}/>`}
         ${entry.danger.length?html`<div class="err"><b><${Ic} n="warn" s=${18}/> खतरे का निशान आपने बताया:</b> ${entry.danger.join(', ')}<span class="en">Danger sign you mentioned. Only recorded, not advice. Please confirm it is correct.</span></div>`:''}
-        ${q?html`<div class="card"><b>${q}</b><button class="btn" style=${{marginTop:10}} onClick=${()=>{setPhase('idle');say(q);setTimeout(listen,1400)}}><${Ic} n="mic" s=${20}/> बोलकर बताएं</button></div>`:''}
+        ${q?html`<div class="card"><b>${q}</b><button class="btn" style=${{marginTop:10}} onClick=${()=>{asking.current=!entry.name?'name':!entry.type?'type':'next';ans.current='';setPhase('idle');say(q);setTimeout(listen,1400)}}><${Ic} n="mic" s=${20}/> बोलकर बताएं</button></div>`:''}
         <div class="row"><button class="btn ok" onClick=${()=>save({...entry,age:entry.age?+entry.age:'',next:entry.next||''},text)}>सही है<span class="en">Correct, save</span></button>
           <button class="btn no" onClick=${()=>{setEdit(true)}}>गलत है<span class="en">Wrong, fix it</span></button></div>
         <button class="btn ghost" onClick=${()=>say('सही है?')}><${Ic} n="vol" s=${20}/> फिर से सुनें</button></div></div>`;
