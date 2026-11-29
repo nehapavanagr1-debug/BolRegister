@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BolRegister · बोलो, register हो गया</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--bg:#FFF9F0;--surf:#fff;--ink:#2B1D12;--mute:#7A6552;--saf:#F28C1B;--saf2:#FFC46B;--deep:#C45F00;--ok:#2E8B57;--red:#D23A2E;--redbg:#FDE8E5;--line:#F0DFC6;--glow:rgba(242,140,27,.45);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1C130B;--surf:#2A1D12;--ink:#FFF3E2;--mute:#C4A988;--line:#4A3623;--redbg:#4A1F1A}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Noto Sans Devanagari',system-ui,sans-serif;font-size:18px;line-height:1.55}
+h1,h2,h3{font-family:'Fraunces','Noto Sans Devanagari',serif;margin:0;line-height:1.2}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:20px}
+.en{display:block;font-size:.78em;color:var(--mute);font-weight:400}
+.btn{border:0;border-radius:999px;padding:16px 30px;min-height:56px;font-weight:800;font-size:1.1rem;background:var(--saf);color:#2B1500;cursor:pointer;box-shadow:0 8px 22px var(--glow);transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:var(--surf);border:2px solid var(--saf);box-shadow:none;color:var(--ink)}
+.btn.ok{background:var(--ok);color:#fff;box-shadow:none}.btn.no{background:var(--red);color:#fff;box-shadow:none}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:28px;padding:22px;box-shadow:0 10px 30px rgba(196,95,0,.08)}
+.hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;padding:30px 20px;background:radial-gradient(circle at 50% 28%,var(--glow),transparent 60%)}
+.logo{width:190px;height:190px;perspective:700px;animation:float 5s ease-in-out infinite}
+.orb{width:100%;height:100%;border-radius:50%;position:relative;background:radial-gradient(circle at 32% 28%,#FFE2A8,var(--saf) 55%,var(--deep));box-shadow:0 0 70px 14px var(--glow),inset -14px -18px 30px rgba(120,50,0,.35);animation:tilt 9s ease-in-out infinite;transform-style:preserve-3d}
+.orb svg{position:absolute;inset:26%;width:48%;height:48%;fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.orb .mic{animation:swapA 6s infinite}.orb .book{animation:swapB 6s infinite}
+.lite .logo,.lite .orb,.lite .mic,.lite .book,.lite *{animation:none!important}.lite .book{opacity:0}
+@keyframes float{50%{transform:translateY(-14px)}}
+@keyframes tilt{0%,100%{transform:rotateY(-18deg) rotateX(6deg)}50%{transform:rotateY(18deg) rotateX(-6deg)}}
+@keyframes swapA{0%,35%{opacity:1;transform:scale(1)}50%,85%{opacity:0;transform:scale(.4) rotate(40deg)}100%{opacity:1}}
+@keyframes swapB{0%,35%{opacity:0;transform:scale(.4)}50%,85%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 var(--glow)}100%{box-shadow:0 0 0 38px transparent}}
+@keyframes bar{50%{transform:scaleY(.25)}}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.hero h1{font-size:clamp(2rem,8vw,3.6rem);font-weight:800;animation:rise 1s .3s both}
+.row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+section.story{padding:56px 0}
+.grid3{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.big{font-size:2.4rem}
+.wave{display:flex;align-items:center;justify-content:center;gap:5px;height:90px}
+.wave i{width:7px;height:100%;border-radius:6px;background:var(--saf);transform-origin:center;animation:bar 1s ease-in-out infinite}
+.reg{border-left:10px solid var(--saf);border-radius:18px;background:var(--surf)}
+.auth{display:grid;gap:20px;min-height:100svh;align-items:center}
+@media(min-width:800px){.auth{grid-template-columns:1fr 1fr}}
+.scene{min-height:240px;border-radius:32px;background:linear-gradient(160deg,var(--saf2),var(--saf) 60%,var(--deep));display:grid;place-items:center;color:#2B1500;text-align:center;padding:24px}
+input[type=text],input[type=search],input[type=password]{width:100%;padding:15px 18px;border-radius:18px;border:2px solid var(--line);background:var(--surf);margin:6px 0 14px}
+.bar{position:sticky;bottom:0;display:flex;justify-content:space-around;background:var(--surf);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+.bar button{background:none;border:0;padding:10px 14px;border-radius:16px;font-weight:600;min-height:52px}.bar .on{background:var(--saf2);color:#2B1500}
+.mic-big{width:190px;height:190px;border-radius:50%;border:0;font-size:2.1rem;font-weight:800;background:radial-gradient(circle at 35% 30%,#FFD58A,var(--saf) 60%,var(--deep));color:#2B1500;animation:pulse 2s infinite;cursor:pointer}
+.mic-big.rec{background:var(--red);color:#fff}
+.chip{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--line);margin:3px;font-size:.9rem}
+.chip.d{background:var(--redbg);color:var(--red);font-weight:800;border:2px solid var(--red)}
+.err{background:var(--redbg);border:2px solid var(--red);border-radius:20px;padding:14px;margin:12px 0}
+.center{text-align:center}.sp{display:flex;flex-direction:column;gap:14px}
+@media print{body *{visibility:hidden}#printme,#printme *{visibility:visible}#printme{position:absolute;left:0;top:0;width:100%}}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px max(16px,calc((100% - 980px)/2));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+.brand{display:flex;gap:10px;align-items:center;font-family:'Fraunces',serif;font-weight:800;font-size:1.3rem;letter-spacing:-.01em}
+.mark{width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#FFE2A8,var(--saf) 55%,var(--deep));box-shadow:0 0 16px var(--glow)}
+.top .btn{min-height:42px;padding:8px 18px;font-size:.95rem;box-shadow:none}
+.hero{min-height:calc(100svh - 64px);background:radial-gradient(circle at 50% 30%,var(--glow),transparent 58%),radial-gradient(var(--line) 1.2px,transparent 1.2px) 0 0/22px 22px}
+.pill{display:inline-flex;gap:8px;align-items:center;padding:7px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surf);font-size:.85rem;font-weight:600;color:var(--mute)}
+.pill b{color:var(--deep)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:-34px;position:relative}
+.stats div{background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:18px;text-align:center;box-shadow:0 14px 34px rgba(196,95,0,.1)}
+.stats b{display:block;font-family:'Fraunces',serif;font-size:1.9rem;color:var(--deep)}
+.card{box-shadow:0 1px 0 var(--line),0 18px 40px -18px rgba(196,95,0,.25)}
+.foot{border-top:1px solid var(--line);margin-top:40px;padding:30px 20px calc(30px + env(safe-area-inset-bottom,0px));text-align:center;color:var(--mute);font-size:.85rem}
+.foot .brand{justify-content:center;color:var(--ink);margin-bottom:8px}
+.apphead{padding:14px 20px 0;max-width:980px;margin:0 auto}
+:root,:root:not([data-theme="light"]){--bg:#F6F3EC;--surf:#fff;--ink:#0B1530;--mute:#4A5575;--saf:#FF6B5A;--saf2:#F5B942;--deep:#0B1530;--ok:#1F7A4D;--red:#C6362B;--redbg:#FDECEA;--line:#E4DFD2;--glow:rgba(255,107,90,.45)}
+h1,h2,h3,.brand,.stats b{font-family:'Sora','Noto Sans Devanagari','Nirmala UI',system-ui,sans-serif}
+body{font-family:'Noto Sans Devanagari','Nirmala UI',system-ui,sans-serif}
+.btn{border-radius:14px;color:#0B1530;box-shadow:none}.btn .en{color:inherit}
+.btn.ok{background:var(--saf2);color:#0B1530}.btn.no{background:var(--surf);color:#0B1530;border:2px solid #0B1530}
+.btn:focus-visible,input:focus-visible{outline-color:#0B1530}
+body.dk{--bg:#070D20;--surf:#0B1530;--ink:#F6F3EC;--mute:#B7C0DA;--line:#16244D;background:#070D20}
+.dk .btn:focus-visible{outline-color:#46D6E8}
+.dk .btn:not(.ghost){box-shadow:0 0 28px rgba(255,107,90,.45)}
+.dk .btn.ghost{background:transparent;color:#F6F3EC;border-color:#F6F3EC}
+.dk .card,.dk .stats div{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+.dk .hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 75% 15%,rgba(255,107,90,.3),transparent 55%),radial-gradient(ellipse at 15% 85%,rgba(70,214,232,.14),transparent 50%),linear-gradient(#070D20,#0B1530)}
+.dk .hero::before{content:"";position:absolute;inset:-60% -20% 0;background:linear-gradient(rgba(245,185,66,.12) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(255,107,90,.12) 1px,transparent 1px) 0 0/48px 48px;transform:perspective(500px) rotateX(62deg);animation:grid 10s linear infinite}
+.hero>*{position:relative;z-index:1}
+@keyframes grid{to{transform:perspective(500px) rotateX(62deg) translateY(48px)}}
+.orb{background:radial-gradient(circle at 50% 40%,#16244D,#0B1530);border:6px solid #16244D;box-shadow:0 0 70px 12px rgba(255,107,90,.4),inset 0 0 30px rgba(0,0,0,.5)}
+.orb::before,.orb::after{content:"";position:absolute;width:54%;height:54%;top:23%;border-radius:50%}
+.orb::before{left:10%;background:#FF6B5A}.orb::after{left:36%;background:#F5B942;mix-blend-mode:screen}
+.orb svg{stroke:#0B1530;z-index:1}
+.mark{background:radial-gradient(circle at 35% 50%,#FF6B5A 38%,transparent 40%),radial-gradient(circle at 65% 50%,#F5B942 38%,#0B1530 40%);box-shadow:0 0 0 3px #16244D}
+.glass{width:min(340px,90%);text-align:left;padding:18px 22px;border-radius:24px;color:#F6F3EC;background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.05));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 20px 50px rgba(0,0,0,.4)}
+@supports not (backdrop-filter:blur(1px)){.glass{background:#16244D}}
+.glass b{font-size:1.2rem}.ln{display:block;opacity:0;animation:ln 8s infinite}.l2{animation-delay:.9s}.l3{animation-delay:1.8s}.l4{animation-delay:2.7s}.lite .ln{opacity:1}
+@keyframes ln{0%,4%{opacity:0;transform:translateY(8px)}14%,85%{opacity:1;transform:none}100%{opacity:0}}
+.scene{background:linear-gradient(160deg,#16244D,#0B1530 70%);color:#F6F3EC}.scene .en{color:#B7C0DA}
+.mic-big{position:relative;display:inline-grid;place-items:center;background:radial-gradient(circle at 35% 30%,#FF9A8D,#FF6B5A 60%,#E04A39);color:#0B1530}
+.mic-big::after{content:"";position:absolute;inset:0;border-radius:50%;animation:pulse 2s .9s infinite}
+.mic-big.rec{background:#C6362B;color:#fff}
+.wave{background:#0B1530;border-radius:20px;padding:10px}.wave i{background:#FF6B5A}.wave i:nth-child(even){background:#F5B942}
+.chip.d{background:#FDECEA;color:#C6362B;border:0;border-bottom:4px solid #C6362B;border-radius:6px;display:inline-flex;gap:4px;align-items:center}
+.stamp{display:inline-block;border:4px solid #1F7A4D;color:#1F7A4D;border-radius:14px;padding:6px 18px;transform:rotate(-4deg);animation:stamp .5s both}
+.stamp .en{color:#1F7A4D}
+@keyframes stamp{from{opacity:0;transform:rotate(-4deg) scale(1.8)}to{opacity:1;transform:rotate(-4deg)}}
+.bar button{display:flex;flex-direction:column;align-items:center;border-radius:0;border-bottom:3px solid transparent;background:none}.bar .on{background:none;border-bottom-color:#FF6B5A}
+:root,:root:not([data-theme="light"]),body,body.dk{--bg:#0a0a0a;--surf:rgba(255,255,255,.05);--ink:#f7ecea;--mute:rgba(247,236,234,.7);--saf:#f2b632;--saf2:#ff7a59;--deep:#f2b632;--ok:#2bb5a3;--red:#ff7a59;--redbg:rgba(255,122,89,.14);--line:rgba(255,255,255,.12);--glow:rgba(242,182,50,.4)}
+body,body.dk{background:#0a0a0a;font-family:'DM Sans','Noto Sans Devanagari','Nirmala UI',system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(40% 50% at 0% 92%,rgba(255,122,89,.26),transparent),radial-gradient(36% 45% at 50% 106%,rgba(242,182,50,.2),transparent),radial-gradient(40% 50% at 100% 92%,rgba(43,181,163,.26),transparent),radial-gradient(60% 40% at 50% -8%,rgba(242,182,50,.13),transparent)}
+h1,h2,h3,.brand,.stats b{font-family:'Unbounded','Noto Sans Devanagari','Nirmala UI',system-ui,sans-serif;letter-spacing:-.02em}
+h2{font-size:1.45rem}
+body.dk .hero{background:none}
+.btn{background:var(--saf);color:#1a1300}.btn.ghost{background:rgba(255,255,255,.05);color:var(--ink);border:1px solid rgba(255,255,255,.22)}
+.btn.ok{background:var(--saf);color:#1a1300}.btn.no{background:transparent;color:var(--ink);border:2px solid rgba(255,255,255,.3)}
+.btn:focus-visible,input:focus-visible,body.dk .btn:focus-visible{outline-color:#46d6e8}
+.card,.stats div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);box-shadow:none;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.lite .card,.lite .stats div{backdrop-filter:none}
+input[type=text],input[type=search],input[type=password]{background:rgba(255,255,255,.06);color:var(--ink);border-color:rgba(255,255,255,.18)}
+.bar{background:rgba(10,10,10,.92);border-top-color:rgba(255,255,255,.12)}.bar .on{border-bottom-color:var(--saf);color:var(--saf)}
+.wave{background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.chip{background:rgba(255,255,255,.1)}.chip.d{background:var(--redbg);color:#ff9d85;border-bottom-color:var(--saf2)}
+.stamp,.stamp .en{border-color:var(--ok);color:var(--ok)}
+.cmp{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}.cmp li{display:flex;gap:8px;align-items:center}.cmp li svg{color:var(--ok);flex:none}.cmp.bad li::before{content:"–";color:var(--saf2)}
+.stats2{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stats2 div{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:18px;padding:12px 8px;text-align:center}.stats2 b{display:block;font:800 1.7rem Unbounded,sans-serif;color:var(--saf)}.stats2 .en{font-size:.74rem}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="vendor/react.production.min.js"></script>
+<script src="vendor/react-dom.production.min.js"></script>
+<script src="vendor/htm.umd.js"></script>
+<script>
+const {useState,useEffect,useRef}=React;
+const html=htm.bind(React.createElement);
+
+/* ---- Settings: Gemini runs on YOUR server, never in this file. Put your proxy URL here. ---- */
+const GEMINI_PROXY=""; // e.g. "/api/parse" -> POST {text} returns {name,age,type,months,given[],danger[],next}
+
+/* ---- Storage ---- */
+const store={
+  get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
+const iso=d=>d.toISOString().slice(0,10);
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return iso(d)};
+const fmt=s=>s?new Date(s).toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'—';
+const DEMO=[
+  {id:1,name:'सुनीता देवी',age:26,type:'गर्भावस्था जाँच',months:8,given:['आयरन की गोली'],danger:[],next:addDays(14),ts:Date.now()-3600e3},
+  {id:2,name:'गुड्डी',age:22,type:'नवजात जाँच',months:0,given:['टीका'],danger:[],next:addDays(3),ts:Date.now()-86400e3},
+  {id:3,name:'रेखा कुमारी',age:30,type:'बीमार की visit',months:0,given:['ORS'],danger:['तेज़ बुखार'],next:addDays(1),ts:Date.now()-2*86400e3}
+];
+
+/* ---- Understanding speech (simple local rules; Gemini replaces this when GEMINI_PROXY is set) ---- */
+const NUM={'एक':1,'दो':2,'तीन':3,'चार':4,'पाँच':5,'पांच':5,'छह':6,'सात':7,'आठ':8,'नौ':9,'दस':10};
+const DANGER=[[/खून|ब्लीडिंग|bleed/i,'खून बहना'],[/तेज़? बुखार|high fever/i,'तेज़ बुखार'],[/झटके|दौरे|convuls|fits?/i,'झटके/दौरे'],[/सूजन|swell/i,'सूजन'],[/तेज़? सिर ?दर्द|धुंधल|blurr/i,'तेज़ सिरदर्द/धुंधला दिखना'],[/कम हिल|हिल(ता|ती)? नहीं|not moving/i,'बच्चा कम हिल रहा'],[/सांस|साँस|breath/i,'सांस में तकलीफ़']];
+const GIVEN=[[/आयरन|iron/i,'आयरन की गोली'],[/कैल्शियम|calcium/i,'कैल्शियम'],[/ORS|ओआरएस/i,'ORS'],[/टीका|vaccine/i,'टीका'],[/फोलिक|folic/i,'फोलिक एसिड']];
+function localParse(raw){
+  let t=raw;Object.entries(NUM).forEach(([w,n])=>{t=t.replace(new RegExp(w,'g'),n)});
+  const first=t.split(/[,،।]/)[0].replace(/जी$/,'').trim();
+  const name=/\d/.test(first)?'':first.split(/\s+/).slice(0,2).join(' ');
+  const age=(t.match(/(\d{1,2})\s*(साल|वर्ष|years?|yrs?|saal|sal)/i)||[])[1];
+  const months=(t.match(/(\d)\s*(महीने|माह|month|mahine|mahina)/i)||[])[1];
+  let type='';
+  if(months||/गर्भ|pregnan|garbh/i.test(t))type='गर्भावस्था जाँच';
+  else if(/टीकाकरण|टीका लग|vaccinat|immuni/i.test(t))type='टीकाकरण';
+  else if(/नवजात|newborn|बच्चा|baby|bacha/i.test(t))type='नवजात जाँच';
+  else if(/बुखार|बीमार|sick|fever/i.test(t))type='बीमार की visit';
+  let next='';const m=t.match(/(\d+)\s*(हफ्ते|हफ़्ते|सप्ताह|week|hafte|hafta|दिन|day|din)/i);
+  if(m)next=addDays(/दिन|day|din/i.test(m[2])?+m[1]:+m[1]*7);else if(/कल|tomorrow|\bkal\b/i.test(t))next=addDays(1);
+  return{name,age:age?+age:'',type,months:months?+months:0,given:GIVEN.filter(g=>g[0].test(t)).map(g=>g[1]),danger:DANGER.filter(g=>g[0].test(t)).map(g=>g[1]),next};
+}
+async function understand(text){
+  if(GEMINI_PROXY){
+    try{const r=await fetch(GEMINI_PROXY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})});
+      if(r.ok)return await r.json();}catch{}
+  }
+  return localParse(text);
+}
+const missing=e=>!e.name?'मरीज़ का नाम क्या है?':!e.type?'यह किस तरह की visit थी?':!e.next?'अगली visit कब है?':'';
+
+/* ---- Browser voice ---- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';speechSynthesis.speak(u)}catch{}};
+
+/* ---- Small pieces ---- */
+const Orb=()=>html`<div class="logo"><div class="orb" aria-hidden="true">
+  <svg class="mic" viewBox="0 0 48 48"><rect x="18" y="6" width="12" height="22" rx="6"/><path d="M10 22a14 14 0 0 0 28 0M24 36v6"/></svg>
+  <svg class="book" viewBox="0 0 48 48"><path d="M8 10h14a4 4 0 0 1 4 4v26a4 4 0 0 0-4-4H8zM40 10H26v30a4 4 0 0 1 4-4h10z"/></svg></div></div>`;
+const Wave=({live=true,lvl=1})=>html`<div class="wave" aria-hidden="true">${Array.from({length:21},(_,i)=>html`<i key=${i} style=${{animationDelay:(i*.07)+'s',animationDuration:(.6+(i%5)*.15)+'s',height:live?(20+Math.abs(Math.sin(i))*70*lvl)+'%':'12%'}}/>`)}</div>`;
+const P={mic:'M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4',home:'M4 11l8-7 8 7v9H4z',book:'M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7v15a2 2 0 0 1 2-2h5z',star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z',check:'M5 12l5 5 9-10',pen:'M4 20l4-1 11-11-3-3L5 16z',vol:'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6',warn:'M12 4l9 16H3zM12 10v4M12 17v.5'};
+const Ic=({n,s=22})=>html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${P[n]}/></svg>`;
+const Mark=()=>html`<span class="brand"><span class="mark"/>BolRegister</span>`;
+const En=({h,e})=>html`<span>${h}<span class="en">${e}</span></span>`;
+
+function Landing({go,lite,setLite}){
+  const [ph,setPh]=useState(0);
+  useEffect(()=>{if(lite)return;const t=setInterval(()=>setPh(p=>(p+1)%2),2600);return()=>clearInterval(t)},[lite]);
+  return html`<div>
+  <nav class="top"><${Mark}/><div class="row" style=${{gap:8}}><button class="btn" onClick=${()=>go('auth')}>Try demo</button></div></nav>
+  <header class="hero"><${Orb}/>
+    <h1>बोलो, register हो गया.</h1>
+    <p class="en" style=${{fontSize:'1.05rem'}}>Speak. Your register is done.</p>
+    <div class="glass" aria-label="Demo register entry"><b>सुनीता देवी</b><span class="ln l1">गर्भावस्था जाँच · 8 महीने</span><span class="ln l2">आयरन की गोली दी</span><span class="ln l3">अगली visit: 2 हफ्ते में</span><span class="ln l4">सही है?</span></div>
+    <div class="row"><button class="btn" onClick=${()=>go('demo')}><${En} h="demo दिखाएं" e="Show demo"/></button>
+      <button class="btn ghost" onClick=${()=>go('auth')}><${En} h="शुरू करें" e="Get started"/></button></div>
+    <button class="btn ghost" style=${{minHeight:40,padding:'6px 16px',fontSize:'.85rem'}} onClick=${()=>setLite(!lite)}>${lite?'3D चालू करें · Turn on 3D':'सरल version · Simple version'}</button>
+  </header>
+  <main class="wrap"><div class="stats"><div><b>~10 लाख</b><span class="en">ASHA workers in India</span></div><div><b>0</b><span class="en">English menus</span></div><div><b>3 taps</b><span class="en">Speak, confirm, save</span></div><div><b>हिंदी</b><span class="en">Voice-first</span></div></div>
+    <section class="story"><h2>रोज़ का कागज़ी काम<span class="en">The paperwork problem</span></h2>
+      <p>घर-घर घूमने के बाद, हर visit का हिसाब पहले काग़ज़ पर, फिर English वाले app में। हर दिन वही काम दोबारा।<span class="en">After every home visit: write on paper, then retype into English apps. The same work, twice.</span></p></section>
+    <section class="story"><h2>तीन कदम<span class="en">Three steps</span></h2>
+      <div class="grid3">${[['mic','बोलो','Speak'],['check','पाका कारो','Confirm'],['book','save','Save']].map(([i,h,e])=>html`<div class="card center" key=${h}><div class="big"><${Ic} n=${i} s=${40}/></div><h3>${h}</h3><span class="en">${e}</span></div>`)}</div></section>
+    <section class="story"><h2>आवाज़ से card तक<span class="en">Voice becomes a register card</span></h2>
+      <div class="card">${ph===0?html`<${Wave}/><p class="center en">सुनीता, 8 महीने, आयरन दी…</p>`:html`<div class="reg card"><b>सुनीता देवी</b> · गर्भावस्था जाँच<br/>8 महीने · आयरन की गोली<br/>अगली visit: ${fmt(addDays(14))}</div>`}</div></section>
+    <section class="story"><h2>आवाज़ क्यों बेहतर है<span class="en">Why voice is better</span></h2>
+      <div class="grid3"><div class="card"><h3>आज</h3><span class="en">Paper, then app</span><ul class="cmp bad"><li>कागज पर लिखो</li><li>फिर app में दोबारा टाइप करो</li><li>English menus</li><li>WhatsApp पर फिर से</li></ul></div><div class="card reg"><h3>BolRegister</h3><span class="en">Just talk</span><ul class="cmp"><li><${Ic} n="check" s=${18}/>बस बोलो, हिंदी में</li><li><${Ic} n="check" s=${18}/>सुनकर वापस पढ़ा जाता है</li><li><${Ic} n="check" s=${18}/>एक टैप में save</li><li><${Ic} n="check" s=${18}/>एक हाथ से चलता है</li></ul></div></div></section>
+    <section class="story"><h2>कैसे पता चलेगा कि यह काम करता है<span class="en">How we will know it works</span></h2>
+      <div class="grid3"><div class="card"><b>Goal</b><span class="en">Cut daily record time by at least half (a target, not a result yet).</span></div><div class="card"><b>Measure</b><span class="en">Time before and after, and how often an entry is right on the first try.</span></div><div class="card"><b>Stickiness</b><span class="en">Is she still using it after two weeks?</span></div></div></section>
+    <section class="story"><h2>सच्ची सीमाएँ<span class="en">Honest limits</span></h2>
+      <div class="card"><p class="en" style=${{fontSize:'1rem'}}>Not yet tested with real ASHA workers; every patient here is made-up. Browser voice works best in Chrome or Edge and is weaker on village dialects. The rule-based reader can miss unusual sentences, so she can edit every entry. Sharing real patient data needs strong privacy rules first. This is a prototype, not an official government system.</p></div></section>
+    
+    <section class="story"><h2>आपकी privacy<span class="en">Privacy</span></h2>
+      <p>यह app सिर्फ़ वही लिखता है जो आप बोलती हैं। कोई इलाज की सलाह या निदान नहीं। साझा करते समय नाम डिफ़ॉल्ट रूप से छिपे रहते हैं।<span class="en">It only records what you say. No diagnosis, no medical advice. Names are hidden by default when sharing. All patients shown here are made-up.</span></p>
+      <p class="center"><button class="btn" onClick=${()=>go('auth')}>शुरू करें</button></p></section>
+  </main><footer class="foot"><${Mark}/><div>Voice-first records for ASHA workers. Records only what is said. Never diagnoses.</div><div>All patients shown are made-up demo data.</div></footer></div>`;
+}
+
+function Auth({login}){
+  return html`<div class="wrap auth">
+    <div class="scene"><div><${Orb}/><${Wave}/><h2>नमस्ते 🙏</h2><p>BolRegister में आपका स्वागत है<span class="en">Welcome to BolRegister</span></p></div></div>
+    <div class="card sp"><h2>साइन इन<span class="en">Sign in</span></h2>
+      <label>फ़ोन नंबर<span class="en">Phone number</span><input type="text" inputMode="numeric" placeholder="98xxxxxx00"/></label>
+      <label>पासवर्ड<span class="en">Password</span><input type="password"/></label>
+      <button class="btn" onClick=${()=>login('आशा दीदी',false)}>साइन इन करें · Sign in</button>
+      <button class="btn ghost" onClick=${()=>login('सुनीता',true)}><${En} h="Continue as Demo, ASH" e="No account needed. Made-up patients, one tap"/></button></div></div>`;
+}
+
+function EntryCard({e,hide}){
+  const nm=hide?(e.name?e.name[0]+'••••':'—'):e.name;
+  return html`<div class="card reg" style=${{borderRadius:18,padding:'16px 18px'}}>
+    <b style=${{fontSize:'1.2rem'}}>${nm}</b>${e.age?` · ${e.age} साल`:''}<span class="en">${e.type}${e.months?` · ${e.months} महीने`:''}</span>
+    <div>${e.given.map(g=>html`<span class="chip" key=${g}>${g}</span>`)}${e.danger.map(g=>html`<span class="chip d" key=${g}><${Ic} n="warn" s=${16}/> ${g}</span>`)}</div>
+    <span class="en">अगली visit: ${fmt(e.next)}</span></div>`;
+}
+
+function Dash({user,entries,go}){
+  const today=entries.filter(e=>iso(new Date(e.ts))===iso(new Date()));
+  const soon=entries.filter(e=>e.next&&e.next>=iso(new Date())).sort((a,b)=>a.next>b.next?1:-1).slice(0,4);
+  const week=entries.filter(e=>Date.now()-e.ts<7*864e5).length,goal=15,pct=Math.min(1,week/goal),C=2*Math.PI*44;
+  return html`<div class="wrap sp">
+    <h1>नमस्ते, ${user} जी <span class="en">Namaste, ${user} ji</span><span class="en">${new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long'})}</span></h1>
+    <div class="center"><button class="mic-big" onClick=${()=>go('voice')}>बोलो<span class="en" style=${{color:'inherit'}}>Tap and speak</span></button></div>
+    <div class="card" style=${{display:'flex',alignItems:'center',gap:18}}>
+      <svg width="104" height="104" viewBox="0 0 104 104"><circle cx="52" cy="52" r="44" fill="none" stroke="var(--line)" stroke-width="10"/><circle cx="52" cy="52" r="44" fill="none" stroke="var(--saf)" stroke-width="10" stroke-linecap="round" stroke-dasharray=${C} stroke-dashoffset=${C*(1-pct)} transform="rotate(-90 52 52)" style=${{transition:'stroke-dashoffset 1s'}}/><text x="52" y="60" text-anchor="middle" font-size="24" font-weight="800" fill="currentColor">${week}</text></svg>
+      <div><b>इस हफ़्ते ${week} visits</b><span class="en">Gentle weekly progress. Every visit counts.</span></div></div>
+    <div class="stats2"><div><b>${today.length}</b><span class="en">आज की visits</span></div><div><b>${soon.length}</b><span class="en">आने वाली visits</span></div><div><b>${entries.filter(e=>e.danger.length).length}</b><span class="en">danger sign दर्ज</span></div></div>
+    <h2>आज की saved visits<span class="en">Today’s saved visits</span></h2>
+    ${today.length?today.map(e=>html`<${EntryCard} key=${e.id} e=${e}/>`):html`<p class="en">अभी कोई नहीं. बोलो दबाकर शुरू करें। · None yet. Tap बोलो to begin.</p>`}
+    <h2>आने वाली visits<span class="en">Coming follow-ups</span></h2>
+    ${soon.length?soon.map(e=>html`<div class="card reg" key=${e.id} style=${{borderRadius:18,padding:'14px 18px'}}><b>${e.name}</b> <span class="chip">${(()=>{const d=Math.round((new Date(e.next)-new Date(iso(new Date())))/864e5);return d<=0?'आज':d+' दिन में'})()}</span><span class="en">${fmt(e.next)} · ${e.type}</span></div>`):html`<p class="en">कोई follow-up नहीं · No follow-ups</p>`}
+  </div>`;
+}
+
+function Voice({save,back}){
+  const [phase,setPhase]=useState('idle');
+  const [text,setText]=useState('');
+  const [entry,setEntry]=useState(null);
+  const [err,setErr]=useState('');
+  const [lvl,setLvl]=useState(1);
+  const [edit,setEdit]=useState(false);
+  const rec=useRef(null),base=useRef('');
+
+  const review=async t=>{
+    const e=await understand(t);
+    e.given=e.given||[];e.danger=e.danger||[];setEntry(e);setPhase('review');
+    const q=missing(e);
+    say(entry?(q||'सही है?'):`${e.name||'मरीज़'}${e.age?`, ${e.age} साल`:''}, ${e.type||''}${e.given.length?`, ${e.given.join(' और ')} दी`:''}${e.danger.length?`. खतरे का निशान: ${e.danger.join(', ')}`:''}. ${q||'सही है?'}`);
+  };
+  const listen=()=>{
+    setErr('');
+    if(!SR){setErr('इस फ़ोन में आवाज़ पहचान नहीं है। नीचे हाथ से भरें।');setEdit(true);setEntry(entry||{name:'',age:'',type:'',months:0,given:[],danger:[],next:''});setPhase('review');return}
+    const r=new SR();r.lang='hi-IN';r.interimResults=true;r.continuous=false;rec.current=r;
+    base.current=text;setPhase('listening');
+    r.onresult=ev=>{setLvl(.4+Math.random());setText((base.current+' '+Array.from(ev.results).map(x=>x[0].transcript).join(' ')).trim())};
+    r.onerror=ev=>{setPhase('idle');setErr(ev.error==='not-allowed'?'माइक की अनुमति बंद है। Settings में माइक चालू करें, या हाथ से भरें।':ev.error==='network'?'इंटरनेट नहीं है। कृपया दोबारा कोशिश करें, या हाथ से भरें।':'आवाज़ सुनाई नहीं दी। दोबारा बोलें, या हाथ से भरें।')};
+    r.onend=()=>setPhase(p=>p==='listening'?'heard':p);
+    try{r.start()}catch{setErr('माइक शुरू नहीं हुआ। हाथ से भरें।');setPhase('idle')}
+  };
+  useEffect(()=>{if(phase==='heard'){text.trim()?review(text):setPhase('idle')}},[phase]);
+  useEffect(()=>()=>{try{rec.current&&rec.current.abort();speechSynthesis.cancel()}catch{}},[]);
+  const set=(k,v)=>setEntry({...entry,[k]:v});
+  const manual=()=>{setEntry(entry||{name:'',age:'',type:'',months:0,given:[],danger:[],next:''});setEdit(true);setPhase('review')};
+
+  if(phase==='review'&&entry){
+    const q=missing(entry);
+    return html`<div class="wrap sp"><button class="btn ghost" style=${{alignSelf:'flex-start',minHeight:44}} onClick=${()=>{setEdit(false);setPhase('idle')}}>← वापस</button><h2>सही है?<span class="en">Please check before saving</span></h2>
+      <div class="card sp">
+        ${edit?html`<div>
+          <label>नाम · Name<input type="text" value=${entry.name} onInput=${e=>set('name',e.target.value)}/></label>
+          <label>उम्र · Age<input type="text" inputMode="numeric" value=${entry.age} onInput=${e=>set('age',e.target.value)}/></label>
+          <label>Visit का प्रकार · Type<input type="text" value=${entry.type} onInput=${e=>set('type',e.target.value)}/></label>
+          <label>अगली visit (YYYY-MM-DD)<input type="text" value=${entry.next} onInput=${e=>set('next',e.target.value)}/></label></div>`
+        :html`<${EntryCard} e=${entry}/>`}
+        ${entry.danger.length?html`<div class="err"><b><${Ic} n="warn" s=${18}/> खतरे का निशान आपने बताया:</b> ${entry.danger.join(', ')}<span class="en">Danger sign you mentioned. Only recorded, not advice. Please confirm it is correct.</span></div>`:''}
+        ${q?html`<div class="card"><b>${q}</b><button class="btn" style=${{marginTop:10}} onClick=${()=>{setPhase('idle');say(q);setTimeout(listen,1400)}}><${Ic} n="mic" s=${20}/> बोलकर बताएं</button></div>`:''}
+        <div class="row"><button class="btn ok" onClick=${()=>save({...entry,age:entry.age?+entry.age:'',next:entry.next||''},text)}>सही है<span class="en">Correct, save</span></button>
+          <button class="btn no" onClick=${()=>{setEdit(true)}}>गलत है<span class="en">Wrong, fix it</span></button></div>
+        <button class="btn ghost" onClick=${()=>say('सही है?')}><${Ic} n="vol" s=${20}/> फिर से सुनें</button></div></div>`;
+  }
+  return html`<div class="wrap sp center">
+    <button class="btn ghost" style=${{alignSelf:'flex-start'}} onClick=${back}>← वापस</button>
+    <h2>${phase==='listening'?'सुन रही हूँ…':'बोलने के लिए दबाएं'}<span class="en">${phase==='listening'?'Listening…':'Tap and speak in Hindi'}</span></h2>
+    <${Wave} live=${phase==='listening'} lvl=${lvl}/>
+    <div><button class=${'mic-big'+(phase==='listening'?' rec':'')} onClick=${()=>phase==='listening'?rec.current.stop():listen()}>${phase==='listening'?'रुको':html`<${Ic} n="mic" s=${72}/>`}</button></div>
+    <div class="card" style=${{minHeight:90,textAlign:'left'}} aria-live="polite">${text||html`<span class="en">आपके शब्द यहाँ दिखेंगे. जैसे: “सुनीता, 26 साल, 8 महीने, आयरन दी, अगली visit 2 हफ्ते में”</span>`}</div>
+    ${err?html`<div class="err">${err}</div>`:''}
+    <div class="row">${text&&phase!=='listening'?html`<button class="btn" onClick=${()=>review(text)}>आगे बढ़ें · Next</button>`:''}
+      <button class="btn ghost" onClick=${manual}><${Ic} n="pen" s=${20}/> हाथ से भरें · Type it</button>
+      <button class="btn ghost" onClick=${()=>{const s='सुनीता देवी, 26 साल, 8 महीने गर्भवती, आयरन की गोली दी, अगली visit 2 हफ्ते में';setText(s);review(s)}}>Demo बोल</button></div></div>`;
+}
+
+function Done({e,again,hist}){
+  const [hide,setHide]=useState(true),[msg,setMsg]=useState('');
+  const body=hide2=>{const n=hide2?(e.name[0]||'')+'••••':e.name;return`BolRegister\n${n}${e.age?', '+e.age+' साल':''}\n${e.type}${e.months?' · '+e.months+' महीने':''}\nदी गई: ${e.given.join(', ')||'—'}\nखतरे के निशान (जैसा बताया गया): ${e.danger.join(', ')||'कोई नहीं'}\nअगली visit: ${fmt(e.next)}`};
+  const copy=async()=>{if(!hide&&!confirm('⚠ इसमें मरीज़ का नाम है। क्या आप सच में साझा करना चाहती हैं?\nThis contains the patient’s name. Share anyway?'))return;
+    try{await navigator.clipboard.writeText(body(hide));setMsg('कॉपी हो गया ✓')}catch{setMsg('कॉपी नहीं हुआ। Card को छूकर चुनें।')}};
+  const pdf=()=>{if(!hide&&!confirm('⚠ PDF में नाम होगा। जारी रखें?'))return;window.print()};
+  return html`<div class="wrap sp"><h2 class="stamp">save हो गया<span class="en">Saved to your register</span></h2>
+    <div id="printme"><${EntryCard} e=${e} hide=${hide}/></div>
+    <label><input type="checkbox" checked=${hide} onChange=${x=>setHide(x.target.checked)}/> साझा करते समय नाम छिपाएं <span class="en">Hide names when sharing (recommended)</span></label>
+    <div class="row"><button class="btn" onClick=${copy}>कॉपी · Copy</button><button class="btn ghost" onClick=${pdf}>PDF</button></div>
+    <p aria-live="polite">${msg}</p>
+    <div class="row"><button class="btn" onClick=${again}>नई entry</button><button class="btn ghost" onClick=${hist}>History</button></div></div>`;
+}
+
+function History({entries}){
+  const [q,setQ]=useState('');
+  const l=entries.filter(e=>(e.name+e.type+e.given.join()).includes(q));
+  return html`<div class="wrap sp"><h2>History<span class="en">All saved entries</span></h2>
+    <input type="search" placeholder="खोजें · Search" value=${q} onInput=${e=>setQ(e.target.value)}/>
+    ${l.length?l.map(e=>html`<${EntryCard} key=${e.id} e=${e}/>`):html`<p class="en">कुछ नहीं मिला · Nothing found</p>`}</div>`;
+}
+
+function Progress({entries}){
+  const n=entries.length,safe=entries.filter(e=>!e.danger.length).length;
+  const B=[['star','पहली entry','First entry',n>=1],['book','5 entries','Steady Hands',n>=5],['check','Healthy This Visit','A visit with no danger signs',safe>=1],['home','अगली तारीख़','Planned follow-ups',entries.some(e=>e.next)]];
+  return html`<div class="wrap sp"><h2>आपकी प्रगति<span class="en">Your progress. No streaks, no pressure.</span></h2>
+    <p>कुल ${n} entries. शानदार काम!</p>
+    <div class="grid3">${B.map(([i,h,e,on])=>html`<div class="card center" key=${h} style=${{opacity:on?1:.4}}><div class="big"><${Ic} n=${i} s=${36}/></div><b>${h}</b><span class="en">${e}</span></div>`)}</div></div>`;
+}
+
+function App(){
+  const [view,setView]=useState('landing');
+  const [user,setUser]=useState('');
+  const [entries,setEntries]=useState(()=>store.get('pr_entries',[]));
+  const [last,setLast]=useState(null);
+  const [lite,setLite]=useState(()=>/lite/.test(location.search)||matchMedia('(prefers-reduced-motion: reduce)').matches||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||4)<=2);
+  useEffect(()=>{document.body.classList.toggle('lite',lite)},[lite]);
+  useEffect(()=>{document.body.classList.toggle('dk',view==='landing')},[view]);
+  const login=(n,demo)=>{if(demo&&!entries.length){setEntries(DEMO);store.set('pr_entries',DEMO)}setUser(n);setView('dash')};
+  const save=(e,text)=>{const x={...e,id:Date.now(),ts:Date.now(),text};const l=[x,...entries];setEntries(l);store.set('pr_entries',l);setLast(x);setView('done')};
+  const go=v=>{if(v==='demo'||v==='auth'){login('सुनीता',true);return}setView(v)};
+  const inApp=['dash','voice','done','hist','prog'].includes(view);
+  return html`<div>
+    ${inApp?html`<div class="apphead" style=${{display:'flex',justifyContent:'space-between',alignItems:'center'}}><${Mark}/>${view==='voice'?'':html`<button class="btn ghost" style=${{minHeight:44,padding:'6px 18px'}} onClick=${()=>setView(view==='dash'?'landing':'dash')}>← ${view==='dash'?'Home':'वापस'}</button>`}</div>`:''}
+    ${view==='landing'?html`<${Landing} go=${go} lite=${lite} setLite=${setLite}/>`:''}
+    
+    ${view==='dash'?html`<${Dash} user=${user} entries=${entries} go=${setView}/>`:''}
+    ${view==='voice'?html`<${Voice} save=${save} back=${()=>setView('dash')}/>`:''}
+    ${view==='done'?html`<${Done} e=${last} again=${()=>setView('voice')} hist=${()=>setView('hist')}/>`:''}
+    ${view==='hist'?html`<${History} entries=${entries}/>`:''}
+    ${view==='prog'?html`<${Progress} entries=${entries}/>`:''}
+    ${inApp?html`<nav class="bar">${[['dash','home','होम'],['voice','mic','बोलो'],['hist','book','History'],['prog','star','प्रगति']].map(([v,i,t])=>html`<button key=${v} class=${view===v?'on':''} onClick=${()=>setView(v)}><${Ic} n=${i}/><span class="en" style=${{color:'inherit'}}>${t}</span></button>`)}</nav>`:''}
+  </div>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+</script>
+</body>
+</html>
