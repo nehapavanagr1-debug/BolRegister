@@ -151,12 +151,13 @@ const DEMO=[
 
 /* ---- Understanding speech (simple local rules; Gemini replaces this when GEMINI_PROXY is set) ---- */
 const NUM={'एक':1,'दो':2,'तीन':3,'चार':4,'पाँच':5,'पांच':5,'छह':6,'सात':7,'आठ':8,'नौ':9,'दस':10};
-const DANGER=[[/खून|ब्लीडिंग|bleed/i,'खून बहना'],[/तेज़? बुखार|high fever/i,'तेज़ बुखार'],[/झटके|दौरे|convuls|fits?/i,'झटके/दौरे'],[/सूजन|swell/i,'सूजन'],[/तेज़? सिर ?दर्द|धुंधल|blurr/i,'तेज़ सिरदर्द/धुंधला दिखना'],[/कम हिल|हिल(ता|ती)? नहीं|not moving/i,'बच्चा कम हिल रहा'],[/सांस|साँस|breath/i,'सांस में तकलीफ़']];
+const DANGER=[[/खून(?! की कमी)|ब्लीडिंग|bleed/i,'खून बहना'],[/तेज़? बुखार|high fever/i,'तेज़ बुखार'],[/झटके|दौरे|convuls|fits?/i,'झटके/दौरे'],[/सूजन|swell/i,'सूजन'],[/तेज़? सिर ?दर्द|धुंधल|blurr/i,'तेज़ सिरदर्द/धुंधला दिखना'],[/कम हिल|हिल(ता|ती)? नहीं|not moving/i,'बच्चा कम हिल रहा'],[/सांस|साँस|breath/i,'सांस में तकलीफ़']];
 const GIVEN=[[/आयरन|iron/i,'आयरन की गोली'],[/कैल्शियम|calcium/i,'कैल्शियम'],[/ORS|ओआरएस/i,'ORS'],[/टीका|vaccine/i,'टीका'],[/फोलिक|folic/i,'फोलिक एसिड']];
+const ISSUES=[[/infection|इन्फेक्शन|इंफेक्शन|संक्रमण/i,'Infection'],[/\btb\b|टीबी|tuberc|क्षय/i,'TB'],[/\baids\b|एड्स|\bhiv\b|एचआईवी/i,'HIV/AIDS'],[/malaria|मलेरिया/i,'मलेरिया'],[/dengue|डेंगू/i,'डेंगू'],[/typhoid|टायफाइड|टाइफाइड/i,'टाइफाइड'],[/jaundice|पीलिया/i,'पीलिया'],[/an(a)?emia|एनीमिया|खून की कमी/i,'एनीमिया'],[/diarrh|दस्त|डायरिया/i,'दस्त'],[/\bbp\b|बीपी|blood pressure|ब्लड प्रेशर/i,'BP'],[/sugar|शुगर|diabet|डायबिटीज|मधुमेह/i,'शुगर'],[/cough|खांसी|खाँसी/i,'खांसी'],[/pneumonia|निमोनिया/i,'निमोनिया'],[/\bcold\b|सर्दी|जुकाम/i,'सर्दी-जुकाम']];
 function localParse(raw){
   let t=raw;Object.entries(NUM).forEach(([w,n])=>{t=t.replace(new RegExp(w,'g'),n)});
   const first=t.split(/[,،।]/)[0].replace(/जी$/,'').trim();
-  const name=first.split(/\d|साल|वर्ष|महीने|माह|गर्भ|बीमार|नवजात|बच्च|टीका|बुखार|pregnan|newborn|baby|sick|fever|year|month/i)[0].trim().replace(/\s+(ka|ki|ke|का|की|के|को|ने)$/i,'').split(/\s+/).slice(0,2).join(' ');
+  const name=first.split(/\d|साल|वर्ष|महीने|माह|गर्भ|बीमार|नवजात|बच्च|टीका|बुखार|pregnan|newborn|baby|sick|fever|year|month/i)[0].trim().replace(/\s+(ka|ki|ke|का|की|के|को|ने)$/i,'').split(/\s+/).slice(0,2).join(' ').replace(/\s+(ka|ki|ke|का|की|के|को|ने)$/i,'');
   const age=(t.match(/(\d{1,2})\s*(साल|वर्ष|years?|yrs?|saal|sal)/i)||[])[1];
   const months=(t.match(/(\d)\s*(महीने|माह|month|mahine|mahina)(?!\s*(बाद|में|later|baad))/i)||[])[1];
   let type='';
@@ -166,7 +167,7 @@ function localParse(raw){
   else if(/बुखार|बीमार|sick|fever/i.test(t))type='बीमार की visit';
   let next='';const m=t.match(/(?:अगली|अगले|next|agli|visit|विजिट)[^\d]*(\d+)\s*(महीने|माह|month|mahine|हफ्ते|सप्ताह|week|hafte|hafta|दिन|day|din)/i)||t.match(/(\d+)\s*(हफ्ते|हफ़्ते|सप्ताह|week|hafte|hafta|दिन|day|din)/i);
   if(m)next=addDays(/महीने|माह|month|mahine/i.test(m[2])?+m[1]*30:/दिन|day|din/i.test(m[2])?+m[1]:+m[1]*7);else if(/कल|tomorrow|\bkal\b/i.test(t))next=addDays(1);
-  return{name,age:age?+age:'',type,months:months?+months:0,given:GIVEN.filter(g=>g[0].test(t)).map(g=>g[1]),danger:DANGER.filter(g=>g[0].test(t)).map(g=>g[1]),next};
+  return{name,age:age?+age:'',type:type||(ISSUES.some(g=>g[0].test(t))?'बीमार की visit':''),months:months?+months:0,given:GIVEN.filter(g=>g[0].test(t)).map(g=>g[1]),danger:DANGER.filter(g=>g[0].test(t)).map(g=>g[1]),issues:ISSUES.filter(g=>g[0].test(t)).map(g=>g[1]),next};
 }
 async function understand(text){
   if(GEMINI_PROXY){
@@ -238,7 +239,7 @@ function EntryCard({e,hide}){
   const nm=hide?(e.name?e.name[0]+'••••':'—'):e.name;
   return html`<div class="card reg" style=${{borderRadius:18,padding:'16px 18px'}}>
     <b style=${{fontSize:'1.2rem'}}>${nm}</b>${e.age?` · ${e.age} साल`:''}<span class="en">${e.type}${e.months?` · ${e.months} महीने`:''}</span>
-    <div>${e.given.map(g=>html`<span class="chip" key=${g}>${g}</span>`)}${e.danger.map(g=>html`<span class="chip d" key=${g}><${Ic} n="warn" s=${16}/> ${g}</span>`)}</div>
+    <div>${e.given.map(g=>html`<span class="chip" key=${g}>${g}</span>`)}${(e.issues||[]).map(g=>html`<span class="chip" key=${g} style=${{borderBottom:'2px solid var(--saf)'}}>${hide&&g==='HIV/AIDS'?'संवेदनशील':g}</span>`)}${e.danger.map(g=>html`<span class="chip d" key=${g}><${Ic} n="warn" s=${16}/> ${g}</span>`)}</div>
     <span class="en">अगली visit: ${fmt(e.next)}</span></div>`;
 }
 
@@ -272,16 +273,16 @@ function Voice({save,back}){
   const applyAnswer=(f,a)=>{
     const p=localParse(a),e={...entry};
     if(f==='name')e.name=a.replace(/मेरा नाम|नाम है|नाम|जी|[,।.]/g,' ').trim().split(/\s+/).slice(0,2).join(' ');
-    if(f==='type'&&p.type)e.type=p.type;
+    if(f==='type'){e.type=p.type||a.replace(/[,।.]/g,' ').trim().slice(0,40);if(p.issues.length)e.issues=[...new Set([...(e.issues||[]),...p.issues])]}
     if(f==='next'&&p.next)e.next=p.next;
     setEntry(e);setPhase('review');
     const q=missing(e);say(e[f]?(q||'सही है?'):'समझ नहीं आया, फिर से बोलें');
   };
   const review=async t=>{
     const e=await understand(t);
-    e.given=e.given||[];e.danger=e.danger||[];setEntry(e);setPhase('review');
+    e.given=e.given||[];e.danger=e.danger||[];e.issues=e.issues||[];setEntry(e);setPhase('review');
     const q=missing(e);
-    say(entry?(q||'सही है?'):`${e.name||'मरीज़'}${e.age?`, ${e.age} साल`:''}, ${e.type||''}${e.given.length?`, ${e.given.join(' और ')} दी`:''}${e.danger.length?`. खतरे का निशान: ${e.danger.join(', ')}`:''}. ${q||'सही है?'}`);
+    say(entry?(q||'सही है?'):`${e.name||'मरीज़'}${e.age?`, ${e.age} साल`:''}, ${e.type||''}${e.given.length?`, ${e.given.join(' और ')} दी`:''}${e.issues.length?`. बताई गई समस्या: ${e.issues.join(', ')}`:''}${e.danger.length?`. खतरे का निशान: ${e.danger.join(', ')}`:''}. ${q||'सही है?'}`);
   };
   const listen=()=>{
     setErr('');
@@ -328,7 +329,7 @@ function Voice({save,back}){
 
 function Done({e,again,hist}){
   const [hide,setHide]=useState(true),[msg,setMsg]=useState('');
-  const body=hide2=>{const n=hide2?(e.name[0]||'')+'••••':e.name;return`BolRegister\n${n}${e.age?', '+e.age+' साल':''}\n${e.type}${e.months?' · '+e.months+' महीने':''}\nदी गई: ${e.given.join(', ')||'—'}\nखतरे के निशान (जैसा बताया गया): ${e.danger.join(', ')||'कोई नहीं'}\nअगली visit: ${fmt(e.next)}`};
+  const body=hide2=>{const n=hide2?(e.name[0]||'')+'••••':e.name;return`BolRegister\n${n}${e.age?', '+e.age+' साल':''}\n${e.type}${e.months?' · '+e.months+' महीने':''}\nदी गई: ${e.given.join(', ')||'—'}\nबताई गई समस्या: ${(e.issues||[]).map(x=>hide2&&x==='HIV/AIDS'?'(संवेदनशील)':x).join(', ')||'—'}\nखतरे के निशान (जैसा बताया गया): ${e.danger.join(', ')||'कोई नहीं'}\nअगली visit: ${fmt(e.next)}`};
   const copy=async()=>{if(!hide&&!confirm('⚠ इसमें मरीज़ का नाम है। क्या आप सच में साझा करना चाहती हैं?\nThis contains the patient’s name. Share anyway?'))return;
     try{await navigator.clipboard.writeText(body(hide));setMsg('कॉपी हो गया ✓')}catch{setMsg('कॉपी नहीं हुआ। Card को छूकर चुनें।')}};
   const pdf=()=>{if(!hide&&!confirm('⚠ PDF में नाम होगा। जारी रखें?'))return;window.print()};
